@@ -183,6 +183,7 @@
         "settings_wake_on_measurement": "เปิดไฟ​หน้าจอ​เมื่อ​มี​การวัด",
         "settings_power_off_hold": "กด​ค้าง​เพื่อ​ปิดเครื่อง",
         "settings_generator_at_startup": "GEN ตอนเปิดเครื่อง",
+        "settings_generator_keep_powered": "จ่ายไฟ​โมดูล GEN ตลอด",
         "settings_generator_reference": "สัญญาณ​อ้างอิง 1 kHz",
         "settings_battery_gain": "เกน​แบตเตอรี่",
         "settings_battery_offset": "ออฟเซ็ต​แบตเตอรี่",
