@@ -6,8 +6,8 @@
 namespace openosc {
 // Keep the message buffers off the stack while settings and theme files are loaded.
 [[gnu::noinline]] void ApplicationController::reloadPreferencesNotice(const PreferencesResult &applied, bool discarded, uint32_t now) {
-    char result[112]; applied.text(result, sizeof result);
-    char text[160];
+    char result[176]; applied.text(result, sizeof result);
+    char text[288];
     if (discarded) i18n::format<TextId::UnsavedDiscarded>(text, sizeof text, result);
     else utf8::copy(text, sizeof text, result);
     view_.notify(!applied.ok() ? Tooltip::Critical : discarded ? Tooltip::Advisory : Tooltip::Done, text, now);

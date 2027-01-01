@@ -22,6 +22,8 @@
 // (scripts/build.py); the host tests carry every language. The catalog stores the letters already
 // shaped (scripts/arabic_script.py), so LV_USE_ARABIC_PERSIAN_CHARS stays off.
 #define LV_USE_BIDI 1
+// As in include/lv_conf.h: the word boundaries of Thai texts.
+#define LV_TXT_BREAK_CHARS " ,.;:-_)]}\x1F"
 #define LV_USE_FS_FATFS 0
 #define LV_USE_BMP 0
 #define LV_USE_SYSMON 0

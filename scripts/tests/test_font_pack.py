@@ -104,7 +104,7 @@ class Generated(unittest.TestCase):
         largest = max(face.length(gid) for face in self.faces for gid in face.external(self.resident))
         self.assertIn(f"LargestExternal = {largest}U;", header)
         languages = re.search(r"> Languages = \{\{(.*?)\}\};", header, re.S).group(1)
-        self.assertEqual(re.findall(r'"([\w-]+)"', languages), ["de", "zh-CN", "ru", "es", "uk", "fr", "sk", "it", "ko", "nl", "pl", "fa"]) # English needs no pack.
+        self.assertEqual(re.findall(r'"([\w-]+)"', languages), ["de", "zh-CN", "ru", "es", "uk", "fr", "sk", "it", "ko", "nl", "pl", "fa", "th"]) # English needs no pack.
 
     def test_release_packs_hold_only_the_selected_glyphs(self):
         with tempfile.TemporaryDirectory() as folder:

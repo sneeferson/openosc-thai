@@ -53,7 +53,7 @@ private:
     unsigned pageVisible_ = 0;
     uint32_t checkpoints_[MaxCheckpoints]{};
     char opened_[NameBytes + 1]{};
-    mutable char names_[Rows][24]{};
+    mutable char names_[Rows][40]{}; // UTF-8: "#0 Min-Max" and "#123 FAIL" with three bytes a letter.
     mutable char values_[Rows][48]{};
     const char *error_ = nullptr;
 };

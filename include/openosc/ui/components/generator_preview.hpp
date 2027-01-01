@@ -34,7 +34,7 @@ private:
 #if !defined(OPENOSC_LITE)
     generator::Program program_; // The program drawn (its pass time changes nothing in the picture).
 #endif
-    char level_[64] = ""; // generator::LevelText::describe(): the level line (UTF-8: Cyrillic takes two bytes a letter).
+    char level_[112] = ""; // generator::LevelText::describe(): the level line (UTF-8: a Thai letter takes three bytes).
     generator::Shape shape_ = generator::Shape::Sine;
     uint16_t duty_ = 0;
     uint16_t low_ = 0, high_ = 1000; // The codes a built shape spans on that grid (ZT703S levels).

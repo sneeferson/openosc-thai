@@ -1922,5 +1922,5 @@ inline constexpr uint8_t ArgumentCounts[TextCount] = {
     3, 3, 0, 1, 1, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2,
 };
 constexpr unsigned argumentCount(TextId id) { return id < TextId::Count ? ArgumentCounts[unsigned(id)] : 0; }
-inline constexpr unsigned GeneratedLanguageCount = 13;
+inline constexpr unsigned GeneratedLanguageCount = 14;
 } // namespace openosc::i18n

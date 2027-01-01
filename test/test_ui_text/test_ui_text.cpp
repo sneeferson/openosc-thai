@@ -45,7 +45,7 @@ void test_every_character_has_a_glyph() {
                     unsigned bytes = 0;
                     const uint32_t code = utf8::decode(p, bytes);
                     p += bytes;
-                    if (code == '\n') continue;
+                    if (code == '\n' || code == 0x1F) continue; // 0x1F: a place for a line break, never drawn (scripts/thai_script.py).
                     for (const auto &face : Faces) {
                         lv_font_glyph_dsc_t glyph;
                         const bool found = lv_font_get_glyph_dsc(face.font, &glyph, code, 0) && glyph.resolved_font;

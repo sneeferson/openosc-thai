@@ -25,6 +25,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import arabic_script  # noqa: E402
+import thai_script  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCALES = ROOT / "locales"
@@ -47,10 +48,11 @@ class LocaleError(Exception):
 
 
 def displayed(text):
-    """A text as the firmware stores it: Arabic-script texts shaped (scripts/arabic_script.py)."""
+    """A text as the firmware stores it: Arabic-script and Thai texts shaped (scripts/arabic_script.py,
+    scripts/thai_script.py)."""
     try:
-        return arabic_script.displayed(text)
-    except arabic_script.ScriptError as error:
+        return thai_script.displayed(arabic_script.displayed(text))
+    except (arabic_script.ScriptError, thai_script.ScriptError) as error:
         raise LocaleError(f"{text!r}: {error}") from None
 
 
@@ -512,7 +514,7 @@ def characters(locales=None, pseudo_too=True):
         used.update(displayed(locale.name))
         for entry in locale.entries.values():
             for text in entry.variants.values():
-                used.update(ch for ch in PLACEHOLDER.sub("", displayed(text)) if ch != "\n")
+                used.update(ch for ch in PLACEHOLDER.sub("", displayed(text)) if ch not in ("\n", thai_script.BREAK))
     if pseudo_too:
         used.update(PSEUDO_MAP.values())
         used.update(PSEUDO_PAD + "[]")

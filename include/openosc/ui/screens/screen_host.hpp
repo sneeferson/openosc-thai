@@ -58,6 +58,7 @@ public:
     // The generator's block order (ScreenLayout::generator), the same way: at once when it shows.
     void generatorArrangement(const GeneratorArrangement &order);
     const GeneratorArrangement &generatorArrangement() const { return generatorOrder_; }
+    void generatorTitle(const char *text); // The frequency block's title (ElementId::Details).
     const BlockSpan &generatorSpan(GeneratorBlock block) const { return generatorSpans_[unsigned(block)]; }
     void buttons(int y, int height = ScreenLayout::ButtonsHeight);
     void overlay(bool parameters);

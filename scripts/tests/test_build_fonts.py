@@ -30,9 +30,13 @@ def served(data):
 
 class Compression(unittest.TestCase):
     def test_checked_in_faces_follow_the_manifest(self):
-        for source in build_fonts.manifest()["fonts"]:
+        manifest = build_fonts.manifest()
+        # A joined instance has no file of its own: its glyphs are in the face it is joined to.
+        hosts = {joined: face for face, joined in manifest["localized"]["joined"].items()}
+        for source in manifest["fonts"]:
             for instance in source["instances"]:
-                text = (build_fonts.OUTPUT / f"{instance['name']}.c").read_text(encoding="utf-8")
+                name = hosts.get(instance["name"], instance["name"])
+                text = (build_fonts.OUTPUT / f"{name}.c").read_text(encoding="utf-8")
                 self.assertEqual(".bitmap_format = 1," in text, instance.get("compress", False), instance["name"])
                 self.assertEqual("--no-compress" not in text.split("*/", 1)[0], instance.get("compress", False), instance["name"])
 

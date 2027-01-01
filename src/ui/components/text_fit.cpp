@@ -1,5 +1,6 @@
 #include "openosc/ui/components/text_fit.hpp"
 #include "openosc/i18n/utf8.hpp"
+#include <algorithm>
 #include <cstring>
 #include <initializer_list>
 
@@ -48,6 +49,17 @@ int TextFit::capitalsTop(const lv_font_t *font, int height) {
     if (!lv_font_get_glyph_dsc(font, &capital, 'H', 0)) return (height - line) / 2; // A face without capitals: its line.
     const int foot = line - font->base_line - capital.ofs_y; // Under the capitals, from the line's top.
     return (height - (2 * foot - int(capital.box_h))) / 2;
+}
+int TextFit::rise(const char *text, const lv_font_t *font) {
+    int rows = 0;
+    if (!text || !font) return rows;
+    const int above = lv_font_get_line_height(font) - font->base_line;
+    for (unsigned bytes = 0; *text && *text != '\n'; text += bytes) {
+        const uint32_t c = utf8::decode(text, bytes);
+        lv_font_glyph_dsc_t glyph;
+        if (c >= 0x20 && lv_font_get_glyph_dsc(font, &glyph, c, 0)) rows = std::max(rows, int(glyph.box_h) + glyph.ofs_y - above);
+    }
+    return rows;
 }
 TextChoice TextFit::choose(const TextCandidates &candidates, const TextPolicy &policy, int width, int height) {
     TextChoice choice;

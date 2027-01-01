@@ -92,13 +92,14 @@ void ApplicationController::baudSearchOutcome(uint32_t now) {
     if (!baudSearchWatched_ || search.state == State::Running) return;
     baudSearchWatched_ = false;
     if (search.state != State::Done || search.miss == Miss::None || search.settingsHash != decoder_.settings().hash()) return;
-    char text[160];
+    char reason[224];
+    const char *text = reason;
     switch (search.miss) {
-    case Miss::Threshold: i18n::format<TextId::MsgDetectBaudCannotMeasure>(text, sizeof text, tr(TextId::DecodeThresholdOutside)); break;
-    case Miss::FewEdges: i18n::copy(text, sizeof text, TextId::MsgDetectBaudFewEdges); break;
-    case Miss::BitsTooShort: i18n::copy(text, sizeof text, TextId::MsgDetectBaudBitsTooShort); break;
-    case Miss::TwoRates: i18n::copy(text, sizeof text, TextId::MsgDetectBaudTwoRates); break;
-    default: i18n::copy(text, sizeof text, TextId::MsgDetectBaudNoCleanRate); break;
+    case Miss::Threshold: i18n::format<TextId::MsgDetectBaudCannotMeasure>(reason, sizeof reason, tr(TextId::DecodeThresholdOutside)); break;
+    case Miss::FewEdges: text = tr(TextId::MsgDetectBaudFewEdges); break; // As it is: no buffer to outgrow.
+    case Miss::BitsTooShort: text = tr(TextId::MsgDetectBaudBitsTooShort); break;
+    case Miss::TwoRates: text = tr(TextId::MsgDetectBaudTwoRates); break;
+    default: text = tr(TextId::MsgDetectBaudNoCleanRate); break;
     }
     view_.notify(Tooltip::Unavailable, text, now);
 }

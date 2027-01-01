@@ -351,6 +351,18 @@ void ScreenHost::generatorArrangement(const GeneratorArrangement &order) {
     generatorOrder_ = order;
     if (root_ && mode_ == MeasurementMode::Generator && !overlay_) placeGenerator();
 }
+// The title stands right under the status bar or another block, which would cover the marks a Thai text
+// has above its line: such a title takes IBM Plex 12, moved down by them.
+void ScreenHost::generatorTitle(const char *text) {
+    elements_.text(ElementId::Details, text);
+    auto *label = elements_.get(ElementId::Details);
+    const auto *face = Elements::font(theme().elements[unsigned(MeasurementMode::Generator)][unsigned(ElementId::Details)].font);
+    const bool tall = TextFit::rise(text, face) > 1;
+    if (tall) face = Elements::font(12);
+    if (lv_obj_get_style_text_font(label, LV_PART_MAIN) != face) lv_obj_set_style_text_font(label, face, 0);
+    lv_obj_set_y(label, generatorSpans_[unsigned(GeneratorBlock::Frequency)].y + ScreenLayout::GeneratorTitle +
+                        (tall ? TextFit::rise(text, face) : 0));
+}
 // The generator's blocks at the order's spans, in every preset (Legacy shows the preview and the
 // keys too): the frequency block's title, digits, unit and Applied rows at fixed offsets in it, each
 // within it; the preview the whole preview block. A theme's x, widths, fonts and colours stay; its
@@ -371,6 +383,7 @@ void ScreenHost::placeGenerator() {
         place(id, y, std::min<int>(t[unsigned(id)].height, frequency.bottom() + 1 - y));
     };
     in(ElementId::Details, ScreenLayout::GeneratorTitle);
+    generatorTitle(lv_label_get_text(elements_.get(ElementId::Details)));
     in(ElementId::Reading, ScreenLayout::GeneratorDigits);
     const auto *digits = lv_obj_get_style_text_font(elements_.get(ElementId::Reading), LV_PART_MAIN);
     const auto *unit = lv_obj_get_style_text_font(elements_.get(ElementId::Unit), LV_PART_MAIN);

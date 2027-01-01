@@ -63,6 +63,8 @@ public:
                               int lineSpace = 0);
     static int width(const char *text, const lv_font_t *font, int letterSpace = 0);
     static int capitalsTop(const lv_font_t *font, int height);
+    // The rows the first line of `text` needs above its line box: 0 for Latin, a Thai tone mark's height.
+    static int rise(const char *text, const lv_font_t *font);
     static TextChoice choose(const TextCandidates &candidates, const TextPolicy &policy, int width, int height);
     // The choice on a label: its text, face and long mode, each written only when it differs.
     static void apply(lv_obj_t *label, const TextChoice &choice,

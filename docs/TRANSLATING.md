@@ -1,7 +1,7 @@
 # Translating OpenOSC
 
 The instrument's interface is available in English (the default and the fallback), German, Simplified Chinese,
-Russian, Spanish, Ukrainian, French, Slovak, Italian, Korean, Dutch, Polish and Persian. Choose the language in **Settings → Language**. The list shows each
+Russian, Spanish, Ukrainian, French, Slovak, Italian, Korean, Dutch, Polish, Persian and Thai. Choose the language in **Settings → Language**. The list shows each
 language in its own name, the change applies at once without a restart, and the choice is saved with
 the other settings.
 
@@ -14,7 +14,7 @@ before a build.
 | --- | --- |
 | `locales/languages.json` | The languages in menu order. English is first. `complete: true` makes a missing text an error. |
 | `locales/en.json` | Every text identifier and its English text: the reference for placeholders. |
-| `locales/<code>.json` | One language (`de`, `zh-CN`, `ru`, `es`, `uk`, `fr`, `sk`, `it`, `ko`, `nl`, `pl`, `fa`). The file name is the language code. |
+| `locales/<code>.json` | One language (`de`, `zh-CN`, `ru`, `es`, `uk`, `fr`, `sk`, `it`, `ko`, `nl`, `pl`, `fa`, `th`). The file name is the language code. |
 | `scripts/i18n.py` | Validates the locales and generates the firmware tables. |
 | `include/openosc/i18n/text_id.hpp`, `src/i18n/catalog.cpp` | Generated tables (checked in, never edited by hand). |
 | `config/fonts.json`, `scripts/build_fonts.py` | Font sources, the characters each font carries, and the coverage check. |
@@ -49,6 +49,14 @@ A locale file:
   are dropped, and each placeholder is set between left-to-right marks, so a value keeps its digit
   groups in order. LVGL orders the right-to-left runs when it draws (`LV_USE_BIDI`). Combining marks
   (harakat) are refused, as LVGL cannot place them on their letter.
+- Thai is written as usual, in base letters and marks. `scripts/i18n.py` stores it shaped
+  (`scripts/thai_script.py`): each consonant with its upper or lower vowel and its tone mark becomes one
+  private-use character, for which the font has a ready-made glyph, since LVGL cannot stack marks. Digits
+  stay Latin.
+- Thai has no spaces between words, so a text that can wrap marks where a line may end with a zero-width
+  space (ZWSP, U+200B), between words a reader would separate. Keep a word such as ไม่, การ, ความ or ที่
+  with the one after it, and นี้, ไหม or แล้ว with the one before it. The mark is neither drawn nor measured.
+  A space is used as in Thai prose: between phrases, and around Latin words and numbers.
 - Placeholders are named: `{value}`, `{time}`. A translation uses the same names as English, in any
   order. Write `{{` and `}}` for literal braces. A text has at most four placeholders.
 - In `en.json`, a text with two or more placeholders lists them under `args` in the order the firmware
@@ -166,8 +174,14 @@ outcome. Buffers that had to shorten a formatted text are counted too.
 | `mono_12`, `mono_14`, `mono_24` (Noto Sans Mono) | Values and tables | The same set |
 | `cjk_12`, `cjk_14`, `cjk_24` (Noto Sans SC) | Fallback of the faces above | The ideographs and CJK punctuation of the locales |
 | `hangul_12`, `hangul_14`, `hangul_24` (Noto Sans KR) | Fallback of `cjk_*` | The Hangul syllables of the locales |
-| `arabic_12`, `arabic_14`, `arabic_24` (Vazirmatn) | Fallback of `hangul_*` | The presentation forms and punctuation of the shaped Persian texts |
+| `arabic_12`, `arabic_14`, `arabic_24` (Vazirmatn, IBM Plex Sans Thai) | Fallback of `hangul_*` | The presentation forms and punctuation of the shaped Persian texts; the letters and stacks of the shaped Thai texts |
 | `arrows_12` | Menu down arrow before `cjk_12` | U+2193 |
+
+The Thai glyphs share the files of the Arabic ones (`joined` in `config/fonts.json`) because the font pack holds
+at most 16 faces. `scripts/thai_font.py` draws each stack with the font's own rules, so making the fonts again needs
+`uharfbuzz` beside `fonttools`. Its `fit` pairs move the heights of a stack to whole pixels: a vowel and its tone mark
+stand up to a quarter of a line above the line box, which a label draws (`lv_label.c`). A component that draws
+text right under another one leaves that room (`ui::TextFit::rise`).
 
 Each face keeps the line height and baseline of its ASCII set, so English layouts do not move. All
 fonts are 4 bits per pixel. The text and digit faces from 24 px up are RLE-compressed (`LV_USE_FONT_COMPRESSED`,
@@ -182,6 +196,6 @@ and the bitmaps of ASCII, the default symbols, every character of the English te
 language's own name, so English and **Settings → Language** never depend on the pack. The other
 bitmaps, unchanged, form the font pack of the `.OSC` file. Recovery publishes it as
 `/openosc/FONTS/LNG-XXXXXXXX.FNT`, named by its CRC-32, and the firmware uses the pack it was built with.
-A refresh reads those glyphs through a small cache. German, Chinese, Russian, Spanish, Ukrainian, French, Italian, Korean, Dutch, Polish and Persian
+A refresh reads those glyphs through a small cache. German, Chinese, Russian, Spanish, Ukrainian, French, Italian, Korean, Dutch, Polish, Persian and Thai
 need the pack. While it is unavailable, the firmware uses English. The host tests (`pio test -e native_ui`)
 exercise the checked-in fonts and the glyph cache.

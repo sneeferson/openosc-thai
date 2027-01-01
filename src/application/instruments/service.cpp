@@ -89,7 +89,7 @@ void ApplicationController::serviceInstruments(uint32_t now) {
     if (recordWatched_ && !data_.scopeRecording()) {
         const auto status = data_.scopeRecordStatus();
         if (visible) {
-            char text[96];
+            char text[224]; // Two lines of a translated text: up to three bytes a letter.
             recordResult(status, text, sizeof text);
             view_.notify(status == DataStatus::Ok ? Tooltip::Done : Tooltip::Critical, text, now);
         }

@@ -996,6 +996,9 @@ static void draw_main(lv_event_t * e)
        label->long_mode == LV_LABEL_LONG_MODE_CLIP) {
         const lv_area_t clip_area_ori = layer->_clip_area;
         layer->_clip_area = txt_clip;
+        /*OpenOSC: a clipped label may draw above its line box as in the other modes (the extra draw
+         *area below, LV_EVENT_REFR_EXT_DRAW_SIZE): a Thai vowel and its tone mark stand there.*/
+        if(label->long_mode == LV_LABEL_LONG_MODE_CLIP) layer->_clip_area.y1 = clip_area_ori.y1;
         lv_draw_label(layer, &label_draw_dsc, &txt_coords);
         layer->_clip_area = clip_area_ori;
     }

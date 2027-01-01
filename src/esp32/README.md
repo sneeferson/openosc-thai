@@ -294,7 +294,7 @@ address. Until then, for example in Access point mode without internet access, i
 Module images with the Panel report the choice at `GET /language.json`: `{"language":"de"}`, or `{"language":""}` when
 none has been made.
 
-Available: English, Deutsch, Español, Français, Italiano, Русский, Українська and 简体中文 (`zh-CN`). A browser that asks for any
+Available: English, Deutsch, Español, Français, Italiano, Русский, ไทย, Українська and 简体中文 (`zh-CN`). A browser that asks for any
 Chinese (`zh`, also `zh-TW`) gets the Simplified Chinese pages.
 
 Each language is a dictionary in `main/i18n_<lang>.hpp`. A key is the English text of the page, a value is its

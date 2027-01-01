@@ -235,9 +235,9 @@ void AnalogDial::range(const char *mode, uint32_t modeColor, const char *range, 
     if (!relative) relative = "";
     if (!std::strcmp(mode, mode_) && !std::strcmp(range, range_) && !std::strcmp(relative, relative_) &&
         modeColor == modeColor_ && rangeColor == rangeColor_) return;
-    std::snprintf(mode_, sizeof mode_, "%s", mode);
-    std::snprintf(range_, sizeof range_, "%s", range);
-    std::snprintf(relative_, sizeof relative_, "%s", relative);
+    utf8::copy(mode_, sizeof mode_, mode); // Whole characters only.
+    utf8::copy(range_, sizeof range_, range);
+    utf8::copy(relative_, sizeof relative_, relative);
     modeColor_ = modeColor; rangeColor_ = rangeColor;
     if (shown()) lv_obj_invalidate(object_);
 }

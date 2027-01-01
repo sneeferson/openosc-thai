@@ -202,8 +202,8 @@ const char *DecoderProperties::title() const {
     if (page_ == Page::Protocol) return Protocols::name(settings_.protocol); // "UART": the protocol whose settings these are.
     return tr(page_ == Page::Thresholds ? TextId::DecoderThresholdsTitle : TextId::DecoderTitle);
 }
-void DecoderProperties::baudHint(const char *state) { std::snprintf(hint_, sizeof hint_, "%s", state ? state : ""); }
-void DecoderProperties::result(const char *summary) { std::snprintf(result_, sizeof result_, "%s", summary ? summary : ""); }
+void DecoderProperties::baudHint(const char *state) { utf8::copy(hint_, sizeof hint_, state ? state : ""); } // Translated: whole characters only.
+void DecoderProperties::result(const char *summary) { utf8::copy(result_, sizeof result_, summary ? summary : ""); }
 unsigned DecoderProperties::index(Row r) const {
     for (unsigned i = 0; i < count_; ++i) if (rows_[i] == r) return i;
     return count_;

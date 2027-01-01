@@ -12,8 +12,8 @@ struct QcStatisticsView {
     char lines[3][96]{}; // Parts and verdicts; mean and sigma; min and max.
     const char *comment = nullptr; // What Cp and Cpk say (Verdict), from the catalogue; nullptr: no parts.
     char cp[12]{}, cpk[12]{}; // "2.08", or "--": shown on F2 and F3 (ApplicationController::qcStatisticsSoftKeys).
-    char footer[96]{};   // All parts / the last N, and a few-parts note.
-    char footerShort[96]{}; // The same with the short few-parts note, for a language where the footer is too wide.
+    char footer[144]{};   // All parts / the last N, and a few-parts note.
+    char footerShort[144]{}; // The same with the short few-parts note, for a language where the footer is too wide.
     uint32_t bins[dmm::QcStatistics::Bins]{};
     bool below = false, above = false, nominal = false, empty = true;
     dmm::QcStatistics::Capability capability = dmm::QcStatistics::Capability::None, cpCapability = dmm::QcStatistics::Capability::None; // Cpk's, Cp's.

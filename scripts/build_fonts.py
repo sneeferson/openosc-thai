@@ -11,6 +11,7 @@ lv_font_conv at the manifest's version, run through npx (or $LV_FONT_CONV). A lo
 ASCII, the manifest's default symbols and every other character of locales/*.json it has; the
 ideographs (and CJK punctuation) go to a Noto Sans SC subset at the face's size, its LVGL fallback,
 and the Hangul syllables to the Noto Sans KR subset that subset falls back to (cjk_fallback).
+The Thai glyphs (scripts/thai_font.py, needs uharfbuzz) are written into the last subset of each chain.
 """
 import argparse
 import hashlib
@@ -26,6 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import i18n  # noqa: E402
+import thai_font  # noqa: E402
+import thai_script  # noqa: E402
 
 MANIFEST = ROOT / "config/fonts.json"
 OUTPUT = ROOT / "src/ui/fonts"
@@ -87,6 +90,9 @@ def prepare(m):
             path.parent.mkdir(parents=True, exist_ok=True)
             axes = {"wght": instance["wght"]}
             with TTFont(variable) as font:
+                if "fvar" not in font: # Published as a static font of this weight.
+                    font.save(path)
+                    continue
                 if any(a.axisTag == "wdth" for a in font["fvar"].axes):
                     axes["wdth"] = instance.get("wdth", 100)
                 instantiateVariableFont(font, axes, inplace=True).save(path)
@@ -130,9 +136,12 @@ def symbols(codepoints):
 
 def plan(m):
     """The characters of each localized face and of each CJK subset. A character no face has goes to
-    the first subset of its fallback chain (cjk_fallback) whose source font has it."""
+    the first subset of its fallback chain (cjk_fallback) whose source font has it. The Thai characters
+    go to the font joined to the chain's last subset, whatever other faces have in the Private Use Area."""
     from fontTools.ttLib import TTFont
-    used = [c for c in i18n.characters() if c > 0x7E]
+    characters = [c for c in i18n.characters() if c > 0x7E]
+    thai = [c for c in characters if thai_script.uses_script(thai_script.decode(chr(c)))]
+    used = [c for c in characters if c not in thai]
     localized = m["localized"]
     chained = localized.get("cjk_fallback", {})
     cmaps = {name: TTFont(instance_path(*find(m, name))).getBestCmap() for name in localized["cjk"]}
@@ -152,7 +161,7 @@ def plan(m):
         for c in used:
             if c not in cmap and c not in kept:
                 cjk[next((s for s in chain if c in cmaps[s]), chain[0])].add(c)
-    return faces, {k: sorted(v) for k, v in cjk.items()}
+    return faces, {k: sorted(v) for k, v in cjk.items()}, {name: thai for name in localized.get("joined", {}).values()}
 
 
 LINE = re.compile(r"(\.line_height = )(\d+)(,.*\n.*\.base_line = )(-?\d+)")
@@ -207,17 +216,23 @@ def generate(m, everything):
     conv = converter(m)
     settings = m["converter"]
     options = ["--bpp", str(settings["bpp"]), "--format", "lvgl", "--no-compress", "--no-kerning", "--lv-include", "lvgl.h"]
-    faces, cjk = plan(m)
+    faces, cjk, joined = plan(m)
     localized = m["localized"]
     for name, chars in cjk.items(): # The subsets first: each face's file names its fallback.
         source, instance = find(m, name)
         out = OUTPUT / f"{name}.c"
         chained = localized.get("cjk_fallback", {}).get(name)
+        second = localized.get("joined", {}).get(name)
+        extra = []
+        if second and joined[second]: # Its heights are already fitted to the pixels: no hinting.
+            static = CACHE / "instances" / f"{second}.ttf"
+            thai_font.write(instance_path(*find(m, second)), joined[second], find(m, second)[1], static)
+            extra = ["--font", static.relative_to(ROOT), "--autohint-off", "--symbols", symbols(joined[second])]
         run([*conv, "--size", instance["size"], *packed(options, instance), "--font", instance_path(source, instance).relative_to(ROOT),
-             "--symbols", symbols(chars), "--lv-font-name", f"openosc_{name}",
+             "--symbols", symbols(chars), *extra, "--lv-font-name", f"openosc_{name}",
              *(["--lv-fallback", f"openosc_{chained}"] if chained else []), "-o", out.relative_to(ROOT)])
         visible(out)
-        print(f"{name}: {len(chars)} glyphs" + (f", fallback {chained}" if chained else ""))
+        print(f"{name}: {len(chars)} glyphs" + (f" and {len(joined[second])} of {second}" if extra else "") + (f", fallback {chained}" if chained else ""))
     for face, chars in faces.items():
         source, instance = find(m, face)
         out = OUTPUT / f"{face}.c"
@@ -238,7 +253,7 @@ def generate(m, everything):
         for source in m["fonts"]:
             for instance in source["instances"]:
                 name = instance["name"]
-                if name in faces or name in cjk:
+                if name in faces or name in cjk or name in joined:
                     continue
                 selection = ["--symbols", instance["symbols"]] if "symbols" in instance else \
                     ["-r", settings["default_range"], "--symbols", settings["default_symbols"]]

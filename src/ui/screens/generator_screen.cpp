@@ -18,7 +18,7 @@ static_assert(sizeof Shapes / sizeof *Shapes == generator::ShapeCount);
 TextId shapeName(generator::Shape shape) { return unsigned(shape) < generator::ShapeCount ? Shapes[unsigned(shape)] : TextId::CardShapeInvalid; }
 } // namespace
 void GeneratorScreen::activate(const ApplicationState &) {
-    host_.elements().text(ElementId::Details, tr(TextId::GeneratorSetFrequency)); // The frequency block's title, also on a rebuilt view.
+    host_.generatorTitle(tr(TextId::GeneratorSetFrequency)); // The frequency block's title, also on a rebuilt view.
     if (shown_) { update(snapshot_); return; } // Restore the last known output state.
     cards(); // Initial values are "--" and Off.
     host_.parameters().select(1);
@@ -59,7 +59,7 @@ void GeneratorScreen::update(const generator::Snapshot &snapshot) {
     const auto &requested = snapshot.requested;
     const bool arbitrary = requested.arbitrary();
     const auto &program = requested.program;
-    elements.text(ElementId::Details, tr(program.sweeping() ? TextId::GeneratorSweep : program.bursting() ? TextId::GeneratorGroupBurst :
+    host_.generatorTitle(tr(program.sweeping() ? TextId::GeneratorSweep : program.bursting() ? TextId::GeneratorGroupBurst :
                                         arbitrary ? TextId::GeneratorRepetitionRate : TextId::GeneratorSetFrequency));
     const Rational hertz = !arbitrary ? requested.frequencyHz
                          : snapshot.arbitraryPoints ? Rational{requested.arbitrarySamplesPerSecond, snapshot.arbitraryPoints} : Rational{0, 0};

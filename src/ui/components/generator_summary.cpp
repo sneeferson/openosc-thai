@@ -30,6 +30,9 @@ void GeneratorSummary::create(lv_obj_t *parent, const Theme &theme) {
     content_->foreground = theme.foreground;
     lv_obj_add_event_cb(root_, [](lv_event_t *event) { lv_free(lv_event_get_user_data(event)); }, LV_EVENT_DELETE, content_);
     lv_obj_add_event_cb(root_, draw, LV_EVENT_DRAW_MAIN, content_);
+    // The captions stand on the cards' first row: room above for the tone marks of a Thai one.
+    lv_obj_add_event_cb(root_, [](lv_event_t *event) { lv_event_set_ext_draw_size(event, 1); }, LV_EVENT_REFR_EXT_DRAW_SIZE, nullptr);
+    lv_obj_refresh_ext_draw_size(root_);
 }
 void GeneratorSummary::place(int y) {
     lv_obj_set_pos(root_, 12, y);
